@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "transport": "stdio",
+      "scope": "jailed_read_write",
+      "workspaceRoot": "./workspace"
+    },
+    "git_ops": {
+      "transport": "stdio",
+      "scope": "read_and_branch",
+      "requireHitlOnPush": true
+    }
+  }
+}
