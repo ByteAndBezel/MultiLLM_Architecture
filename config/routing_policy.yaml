@@ -1,0 +1,16 @@
+default_orchestrator: claude
+hitl_approval_mode: mutating_only
+pii_redaction_before_cloud: true
+
+tiers:
+  orchestration:
+    provider: claude
+    fallback: gemini
+  deep_reasoning:
+    provider: gemini
+    fallback: claude
+  confidential:
+    provider: proton_lumo
+    fallback: local_openai
+  air_gapped:
+    provider: local_openai
