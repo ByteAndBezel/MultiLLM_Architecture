@@ -1,0 +1,66 @@
+title = "Byte & Bezel Technologies LLC — MultiLLM_Architecture Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "proton-lumo-prefixed-key"
+description = "Detects prefixed Proton Lumo API keys and bearer tokens anywhere in code, headers, or configs."
+regex = '''\b((?:sk-lumo-|lumo_(?:live|test|api|sk)_|lumo-(?:live-|test-|api-|sk-)?)[A-Za-z0-9_-]{20,128})\b'''
+secretGroup = 1
+entropy = 3.3
+keywords = ["lumo"]
+tags = ["api-key", "proton", "lumo", "confidential-tier"]
+
+[[rules]]
+id = "proton-lumo-config-secret"
+description = "Detects unprefixed Proton Lumo API keys assigned in .env, Python, YAML, or JSON provider configs."
+regex = '''(?i)\b(?:lumo[_-]?(?:api[_-]?)?(?:key|token|secret))\b\s*(?:=|:|:=)\s*[\x22\x27\x60]?([A-Za-z0-9+/=._-]{16,256})[\x22\x27\x60]?'''
+secretGroup = 1
+entropy = 3.3
+keywords = ["lumo"]
+tags = ["api-key", "proton", "lumo", "env"]
+
+[[rules]]
+id = "mcp-prefixed-token"
+description = "Detects Byte & Bezel or custom prefixed MCP server, gateway, and session tokens."
+regex = '''\b((?:bb_mcp_|mcp_(?:tok|sk|key|pat|sec|srv|live|test)_|mcp-(?:tok|sk|key|pat|sec|srv|live|test)-)[A-Za-z0-9_-]{20,128})\b'''
+secretGroup = 1
+entropy = 3.3
+keywords = ["mcp_", "mcp-"]
+tags = ["token", "mcp", "adapter"]
+
+[[rules]]
+id = "mcp-config-or-env-secret"
+description = "Detects MCP auth tokens, API keys, and server secrets in mcp_servers.json, .env, or adapter code."
+regex = '''(?i)\b(?:mcp[_-]?(?:[a-z0-9]+[_-]?){0,3}(?:token|secret|api[_-]?key|auth[_-]?key|signing[_-]?key|bearer|password))\b\s*(?:=|:|:=)\s*[\x22\x27\x60]?([A-Za-z0-9+/=._-]{16,256})[\x22\x27\x60]?'''
+secretGroup = 1
+entropy = 3.3
+keywords = ["mcp"]
+tags = ["secret", "mcp", "config"]
+
+[[rules]]
+id = "multillm-audit-signing-key"
+description = "Detects hardcoded HMAC signing keys for MultiLLM execution audit traces and HITL gates."
+regex = '''(?i)\b(?:audit[_-]?trace[_-]?signing[_-]?key|hitl[_-]?signing[_-]?key)\b\s*(?:=|:|:=)\s*[\x22\x27\x60]?([A-Za-z0-9+/=._-]{24,256})[\x22\x27\x60]?'''
+secretGroup = 1
+entropy = 3.3
+keywords = ["audit_trace_signing_key", "audit-trace-signing-key", "hitl_signing_key"]
+tags = ["signing-key", "hitl", "governance"]
+
+[[allowlists]]
+description = "Exempt documented dummy placeholders in .env.example without blinding file paths to real leaks."
+regexTarget = "secret"
+regexes = [
+  '''^(?:sk-ant-|AIza-|lumo-|mcp[-_])?replace-me$''',
+  '''^replace-with-32-byte-hex-signing-secret$''',
+  '''^local-only$''',
+  '''^(?i)(?:your|example|dummy|mock|placeholder)[-_](?:[a-z0-9]+[-_]){0,3}(?:key|token|secret)(?:[-_]here)?$''',
+]
+
+[[allowlists]]
+description = "Allow Proton Pass CLI vault references in .env templates."
+regexTarget = "line"
+regexes = [
+  '''(?i)=\s*[\x22\x27]?pass:[\/]{2}[A-Za-z0-9_./-]+[\x22\x27]?\s*$''',
+]
